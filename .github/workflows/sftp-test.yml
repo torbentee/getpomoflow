@@ -1,0 +1,30 @@
+name: SFTP Connection Test
+
+on:
+  workflow_dispatch:
+
+env:
+  SFTP_HOST: www731.your-server.de
+  SFTP_PORT: 22
+  SFTP_USER: c5wr9y
+  REMOTE_PATH: /public_html/
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up SSH key and known_hosts
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          echo "${{ secrets.SFTP_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$SFTP_PORT" "$SFTP_HOST" >> ~/.ssh/known_hosts
+
+      - name: Test SFTP connection (read-only)
+        run: |
+          sftp -i ~/.ssh/deploy_key -P "$SFTP_PORT" -o StrictHostKeyChecking=yes "$SFTP_USER@$SFTP_HOST" <<EOF
+          pwd
+          ls -la $REMOTE_PATH
+          bye
+          EOF
