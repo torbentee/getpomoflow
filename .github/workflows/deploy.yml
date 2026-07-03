@@ -1,6 +1,8 @@
-name: SFTP Connection Test
+name: Deploy
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 env:
@@ -10,9 +12,12 @@ env:
   REMOTE_PATH: /public_html/
 
 jobs:
-  test:
+  deploy:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Set up SSH key and known_hosts
         run: |
           mkdir -p ~/.ssh
@@ -21,10 +26,12 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -p "$SFTP_PORT" "$SFTP_HOST" >> ~/.ssh/known_hosts
 
-      - name: Test SFTP connection (read-only)
+      - name: Upload via SFTP
         run: |
           sftp -i ~/.ssh/deploy_key -P "$SFTP_PORT" -o StrictHostKeyChecking=yes "$SFTP_USER@$SFTP_HOST" <<EOF
-          pwd
-          ls -la $REMOTE_PATH
+          cd $REMOTE_PATH
+          put -r index.html
+          put -r privacy.html
+          put -r assets
           bye
           EOF
