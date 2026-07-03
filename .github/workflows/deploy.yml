@@ -32,6 +32,7 @@ jobs:
           cd $REMOTE_PATH
           put -r index.html
           put -r privacy.html
+          -mkdir assets
           put -r assets
           bye
           EOF
