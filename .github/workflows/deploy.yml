@@ -33,6 +33,7 @@ jobs:
           put -r index.html
           put -r privacy.html
           put -r favicon.ico
+          put -r .htaccess
           -mkdir assets
           put -r assets
           bye
